@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "WiFi Assist AI — Offline Vault",
+  "short_name": "WiFi Assist AI",
+  "description": "An offline-first encrypted vault for Wi-Fi details you are authorised to use.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07101f",
+  "theme_color": "#07101f",
+  "icons": [
+    {"src":"./icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
