@@ -1,11 +1,115 @@
-wifi-assist-ai/
-├── index.html
-├── styles.css
-├── app.js
-├── manifest.webmanifest
-├── service-worker.js
-├── README.md
-└── icons/
-    ├── icon.svg
-    ├── icon-192.png
-    └── icon-512.png
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07101f">
+  <meta name="description" content="An offline-first encrypted vault for Wi-Fi details you are authorised to use.">
+  <title>WiFi Assist AI — Offline Vault</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="WiFi Assist AI home">
+        <span class="brand-mark" aria-hidden="true">⌁</span>
+        <span><strong>WiFi Assist AI</strong><small style="display:block;color:var(--muted)">OFFLINE PASSWORD VAULT</small></span>
+      </a>
+      <span id="networkStatus" class="status-pill">● Browser online</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">PRIVATE BY DESIGN · WORKS OFFLINE AFTER FIRST LOAD</p>
+        <h1>Your Wi-Fi details.<br><span>Ready when you need them.</span></h1>
+        <p class="hero-copy">Keep network names and passwords you are authorised to use in an encrypted vault on this device. No account and no cloud sync.</p>
+        <div class="hero-actions">
+          <span class="status-pill">VAULT <strong id="vaultState">LOCKED</strong></span>
+          <button id="installButton" class="button secondary hidden" type="button">Install app</button>
+        </div>
+      </section>
+
+      <section class="vault-panel">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR PRIVATE SPACE</p><h2 id="vaultHeading">Activate your vault</h2></div>
+          <span class="lock-icon" aria-hidden="true">⌑</span>
+        </div>
+
+        <section id="setupView" class="auth-view">
+          <p>Create a master password to encrypt your saved Wi-Fi details. Use at least 10 characters and keep it safe; it cannot be recovered.</p>
+          <form id="setupForm" class="form-stack">
+            <label for="newMasterPassword">Create master password</label>
+            <input id="newMasterPassword" type="password" minlength="10" autocomplete="new-password" required placeholder="At least 10 characters">
+            <label for="confirmMasterPassword">Confirm master password</label>
+            <input id="confirmMasterPassword" type="password" minlength="10" autocomplete="new-password" required placeholder="Enter it again">
+            <button class="button primary" type="submit">Activate encrypted vault</button>
+          </form>
+        </section>
+
+        <section id="unlockView" class="auth-view hidden">
+          <p>Your vault is on this device. Enter your master password to unlock it.</p>
+          <form id="unlockForm" class="form-stack">
+            <label for="masterPassword">Master password</label>
+            <input id="masterPassword" type="password" autocomplete="current-password" required placeholder="Your master password">
+            <button class="button primary" type="submit">Unlock vault</button>
+          </form>
+        </section>
+
+        <section id="activeView" class="hidden">
+          <div class="toolbar">
+            <div><strong id="savedCount">0 saved networks</strong><p class="muted">Only stored on this browser profile.</p></div>
+            <button id="lockButton" class="button secondary" type="button">Lock vault</button>
+          </div>
+          <label for="searchInput">Find a saved network</label>
+          <input id="searchInput" type="search" placeholder="Search network name or note">
+          <div id="networkList" class="network-list"></div>
+          <div id="emptyState" class="empty-state"><span aria-hidden="true">⌁</span><strong>No saved networks yet</strong><p>Add a network below to keep its details safely available offline.</p></div>
+          <div class="backup-actions">
+            <button id="exportButton" class="button secondary" type="button">Export encrypted backup</button>
+            <label class="button secondary file-button" for="importInput">Import backup</label>
+            <input id="importInput" class="hidden" type="file" accept="application/json,.json">
+          </div>
+        </section>
+      </section>
+
+      <section id="addPanel" class="vault-panel hidden">
+        <div class="section-heading"><div><p class="eyebrow">ADD A NETWORK</p><h2>Save Wi-Fi details</h2></div></div>
+        <form id="networkForm" class="form-stack">
+          <label for="ssidInput">Wi-Fi network name (SSID)</label>
+          <input id="ssidInput" maxlength="128" autocomplete="off" required placeholder="e.g. Home Wi-Fi">
+          <label for="wifiPasswordInput">Wi-Fi password</label>
+          <input id="wifiPasswordInput" type="password" maxlength="256" autocomplete="new-password" placeholder="Enter the password">
+          <label for="securityInput">Network security</label>
+          <select id="securityInput"><option>WPA/WPA2/WPA3</option><option>WEP</option><option>Open network</option></select>
+          <label for="noteInput">Note (optional)</label>
+          <input id="noteInput" maxlength="160" placeholder="e.g. Home router">
+          <button class="button primary" type="submit">Save network securely</button>
+        </form>
+      </section>
+
+      <section class="help-panel">
+        <p class="eyebrow">CONNECTION HELP</p><h2>Connect from your device</h2>
+        <p class="muted">This website cannot scan nearby Wi-Fi or silently change your device's connection. Copy the saved details, then choose the network in your device settings.</p>
+        <div class="help-actions"><button id="guideAndroid" class="button secondary" type="button">Android instructions</button><button id="guideChromebook" class="button secondary" type="button">Chromebook instructions</button></div>
+        <div id="assistantMessage" class="assistant-message" aria-live="polite">Choose your device for step-by-step connection instructions.</div>
+        <div class="help-actions">
+          <button class="text-button" data-help="security" type="button">Security information</button>
+        </div>
+      </section>
+    </main>
+    <footer><p>WiFi Assist AI · Offline-first encrypted storage. Your passwords stay in this browser unless you export a backup.</p></footer>
+  </div>
+
+  <dialog id="networkDialog" class="network-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">SAVED NETWORK</p><h2 id="dialogSsid"></h2><p id="dialogNote" class="muted"></p></div><button class="icon-button" type="button" aria-label="Close" onclick="document.getElementById('networkDialog').close()">×</button></div>
+    <div class="password-row"><code id="dialogPassword">••••••••</code><button id="revealButton" class="button secondary" type="button">Show</button></div>
+    <div class="help-actions"><button id="copyNameButton" class="button secondary" type="button">Copy network name</button><button id="copyPasswordButton" class="button primary" type="button">Copy password</button></div>
+    <p id="dialogGuide" class="assistant-message">Copy the details, then connect through your device's Wi-Fi settings.</p>
+    <div class="help-actions"><button id="deleteNetworkButton" class="text-button danger" type="button">Delete saved network</button></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
